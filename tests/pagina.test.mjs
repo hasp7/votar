@@ -125,8 +125,8 @@ t((await F[2].ev(`document.querySelector('.espera')?.textContent||''`)).startsWi
 
 t(await F[2].ev(`document.getElementById('evento').hidden && !document.body.classList.contains('com-tema')`), 'sala sem tema: aspeto neutro, sem cabeçalho de evento');
 
-// tema do evento: salas cujo 1.º nível tem pasta em temas/ (aqui spp26/…)
-const SALA_T = 'spp26/teste-' + Date.now().toString(36);
+// tema do evento: salas cujo 1.º nível tem pasta em temas/ (aqui exemplo/…, cópia do spp26 com a lista de espera ligada)
+const SALA_T = 'exemplo/teste-' + Date.now().toString(36);
 const P4 = {id: 'q2', tipo: 'unica', ordem: 2, total: 3, texto: 'O que lhe falta mais?', opcoes: ['Literacia em IA', 'Uso seguro e verificação', 'Co-criação de ferramentas', 'Avaliação e governação']};
 t((await rpc('votar_abrir', {p_sala: SALA_T, p_chave: CHAVE, p_pergunta: P4})).ok, 'abrir com ordem e total');
 const G = await telemovel(`http://127.0.0.1:${PORT}/votar/${SALA_T}/`); await sleep(3500);
