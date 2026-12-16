@@ -20,8 +20,8 @@
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.res .salto{position:absolute;left:-999px;top:8px;background:var(--surface);color:var(--ink);padding:10px 14px;border-radius:8px;z-index:9}
-.res .salto:focus{left:8px}
+.salto{position:absolute;left:-999px;top:8px;background:var(--surface);color:var(--ink);padding:10px 14px;border-radius:8px;z-index:9}
+.salto:focus{left:8px}
 .res a{color:var(--signal)}
 .res :focus-visible{outline:3px solid var(--signal);outline-offset:2px}
 .pagina{max-width:1080px;margin:0 auto;padding:28px 20px 48px}
@@ -73,3 +73,13 @@ body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 system-ui
 
 .rodape{border-top:1px solid var(--line);padding-top:18px;color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:space-between}
 .rodape p{margin:0}
+
+/* Cartão que abre o resumo da apresentação (só quando o sessao.json tem «resumo») */
+.resumo-cta a{display:grid;gap:8px;text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--signal);border-radius:8px 16px 16px 8px;padding:clamp(18px,3vw,28px);transition:border-color .2s,transform .2s}
+.resumo-cta a:hover{border-color:var(--signal);transform:translateY(-2px)}
+.resumo-cta .q{color:var(--signal)}
+.resumo-cta b{font-size:clamp(20px,2.8vw,28px);line-height:1.2;max-width:40ch}
+.resumo-cta .lead{color:var(--muted);max-width:70ch}
+.resumo-cta .bt{justify-self:start;margin-top:6px}
+.resumo-cta .bt::after{content:"→";margin-left:8px}
+@media (prefers-reduced-motion:reduce){.resumo-cta a{transition:none}.resumo-cta a:hover{transform:none}}

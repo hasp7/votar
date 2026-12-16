@@ -70,6 +70,12 @@ node ferramentas/resultados.mjs <exportacao.json> <sessao.json> --email <email.t
   na fonte. Sem tema, fica neutra e com botão claro/escuro.
 - **Proteção:** não escreve por cima de um `index.html` que não tenha gerado (ex.: a
   `spp26/resultados`, que tem outro propósito: devolver à sala o protótipo construído a partir das ideias).
+- **Resumo da apresentação (opcional):** com um bloco `resumo` no `sessao.json`, sai também
+  `<sala>/resultados/resumo/index.html`, e a página de resultados ganha um cartão que o abre. A página leva
+  a conclusão da sessão numa frase, os destaques por pergunta (número grande, um ponto por pessoa ou barras,
+  resposta certa com explicação), «para levar» e «sobre o que falámos». Os números vêm sempre da exportação.
+  O texto é escrito à mão e não inventa nada. Animações só ao fazer scroll, e nenhuma com «reduzir
+  movimento». Estrutura em `modelo/sessao.exemplo.json`.
 - **Teste:** `node tests/modelo-resultados.test.mjs` (sem rede; as perguntas 1 a 4 da exportação de exemplo
   repetem os totais públicos da spp26, só para verificar as contas, e têm de dar os mesmos números).
 
@@ -93,7 +99,7 @@ node ferramentas/resultados.mjs <exportacao.json> <sessao.json> --email <email.t
 | `temas/<evento>/` | Tema de um evento (ver acima) |
 | `tests/api.test.mjs` | 66 verificações da API: votos válidos e inválidos, chave, tabelas fechadas |
 | `tests/pagina.test.mjs` | 58 verificações da página, com tema e sem tema, com 3 telemóveis simulados contra a base real |
-| `ferramentas/resultados.mjs`, `modelo/` | Gerador da página de resultados e do email de uma sala (ver acima) |
+| `ferramentas/resultados.mjs`, `resumo.mjs`, `comum.mjs`, `modelo/` | Gerador da página de resultados, do resumo da apresentação e do email de uma sala (ver acima) |
 | `tests/modelo-resultados.test.mjs` | Verificações do gerador, sem rede |
 
 ```bash

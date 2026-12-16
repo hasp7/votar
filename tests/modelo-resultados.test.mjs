@@ -34,6 +34,8 @@ t(r.html.includes('Registos e documentação') && !r.html.includes('respostas om
 const semTemas = copia(ses); delete semTemas.perguntas.q4;
 t(gerar(exp, semTemas).erros.some(e => e.includes('«q4»')), 'texto sem temas: recusa');
 const oculta = copia(ses); oculta.perguntas.q4 = {ocultar: true};
+t(gerar(exp, oculta).erros.some(e => e.includes('«q4» está oculta')), 'resumo com destaque de pergunta oculta: recusa');
+oculta.resumo.destaques = oculta.resumo.destaques.filter(d => d.pergunta !== 'q4');
 const ro = gerar(exp, oculta); t(!ro.erros.length && !ro.html.includes('resposta aberta'), 'texto com ocultar: fica de fora');
 const temaGrande = copia(ses); temaGrande.perguntas.q4.temas[0].n = 99;
 t(gerar(exp, temaGrande).erros.some(e => e.includes('entre 1 e 13')), 'tema com n maior do que as respostas: recusa');
@@ -58,6 +60,37 @@ t(comTema.html.includes('href="../../temas/spp26/tema.css"') && comTema.pasta ==
 t(!r.email.includes(' ') && r.email.includes('https://hasp7.github.io/votar/teste/modelo/resultados/'), 'email: texto simples com o link da página');
 t(r.email.includes('(47 pontos; 1.º lugar para 14 pessoas)') && r.email.trim().endsWith('Hélder Palheira'), 'email: ordenar resumido e assinatura');
 t(!/@/.test(r.email), 'email: sem endereços');
+
+
+// ---- resumo da apresentação
+const rs = r.resumo;
+t(typeof rs === 'string' && rs.includes(ses.resumo.titulo), 'resumo gerado, com o título-conclusão');
+t(r.html.includes('href="resumo/"') && r.html.includes('Resumo da apresentação'), 'resultados: cartão que abre o resumo');
+t(!gerar(exp, (() => { const x = copia(ses); delete x.resumo; return x; })()).html.includes('resumo-cta') , 'sem «resumo», sem cartão nem página');
+const c3r = rs.slice(rs.indexOf('Título do destaque'), rs.indexOf('Caça à referência'));
+t((c3r.match(/<i class="o\d" data-n=/g) || []).length === 20, 'pontos: um por pessoa (20 na pergunta 3)');
+t(c3r.indexOf('>Não<') < c3r.indexOf('>Não sei<') && c3r.includes('13 · 65&nbsp;%'), 'pontos: legenda por votos, com contagem e %');
+const ref = rs.slice(rs.indexOf('Caça à referência'), rs.indexOf('<p class="kick">Pergunta 2</p>'));
+t(ref.length > 100 && rs.indexOf('<p class="kick">Pergunta 3</p>') < rs.indexOf('Título do destaque'), 'resumo: «Pergunta N» com a numeração dos resultados');
+t(rs.includes('Nas perguntas em destaque responderam 20, 24, 19, 21 e 13 pessoas, por esta ordem.'), 'resumo: fonte com as respostas por destaque');
+t(ref.includes('acertaram: «C»') && ref.includes('data-conta="71"') && ref.includes('17 de 24 votos'), 'resposta certa: % de quem acertou (17/24 = 71 %)');
+t(/rbar certa"><div class="rot"><span><b class="visto"/.test(ref) && ref.includes('A resposta certa: «C».'), 'resposta certa marcada e explicada');
+t(rs.includes('em 1.º lugar para 14 de 19 pessoas · 47 pontos'), 'ordenar: 1.º lugar no destaque');
+t(rs.includes('data-conta="3.62" data-casas="1"') && rs.includes('mediana 4'), 'escala: média a contar, com mediana');
+t(rs.includes('ideias da sala') && rs.includes('<li><span>Registos e documentação</span><b>5</b></li>'), 'texto: só temas, com contagem');
+t(rs.includes('Três ideias para levar para o trabalho') && (rs.match(/<li><strong>/g) || []).length === 3, 'faixa «para levar» com 3 itens');
+t(rs.includes('Sobre o que falámos') && (rs.match(/<article><h3>/g) || []).length === 4, '«Sobre o que falámos» com 4 cartões');
+t(rs.includes('href="../../../../modelo/resumo.css"') && rs.includes('href="../"'), 'resumo: caminhos relativos e regresso aos resultados');
+t(!/style="/.test(rs) && !/<script>/.test(rs) && rs.includes("connect-src 'none'"), 'resumo: CSP fechada, sem style="" nem script inline');
+t(rs.includes('data-conta="24"') && rs.includes('pessoas votaram'), 'herói: maior n entre as perguntas visíveis');
+const certaMa = copia(ses); certaMa.resumo.destaques[1].certa = 9;
+t(gerar(exp, certaMa).erros.some(e => e.includes('«certa»')), 'certa fora das opções: recusa');
+const pontosMul = copia(ses); pontosMul.resumo.destaques.push({pergunta: 'q6', forma: 'pontos'});
+t(gerar(exp, pontosMul).erros.some(e => e.includes('só serve para escolha única')), 'pontos em escolha múltipla: recusa');
+const semTit = copia(ses); delete semTit.resumo.titulo;
+t(gerar(exp, semTit).erros.some(e => e.includes('falta o «titulo»')), 'resumo sem título-conclusão: recusa');
+const xssR = copia(ses); xssR.resumo.titulo = '<script>alert(1)</script>';
+t(!gerar(exp, xssR).resumo.includes('<script>alert'), 'resumo: texto escapado');
 
 console.log(`\n${ok} OK, ${falhas} falhas`);
 process.exit(falhas ? 1 : 0);

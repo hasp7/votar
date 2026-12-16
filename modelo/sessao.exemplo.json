@@ -3,22 +3,116 @@
   "evento": "Nome do evento · Local · 16 de dezembro de 2026",
   "titulo": "Título da sessão (por omissão, o do tema.json da sala)",
   "subtitulo": "Subtítulo (opcional; por omissão, o do tema.json)",
-  "sessao": ["Opcional: um ou dois parágrafos sobre a sessão, para quem não esteve."],
-  "links": [{"rotulo": "Ver os diapositivos", "url": "https://hasp7.github.io/exemplo/"}],
+  "sessao": [
+    "Opcional: um ou dois parágrafos sobre a sessão, para quem não esteve."
+  ],
+  "links": [
+    {
+      "rotulo": "Ver os diapositivos",
+      "url": "https://hasp7.github.io/exemplo/"
+    }
+  ],
   "perguntas": {
     "q4": {
       "temas": [
-        {"nome": "Registos e documentação", "n": 5, "exemplo": "Paráfrase curta, sem nada que identifique alguém."},
-        {"nome": "Monitorização de doentes crónicos", "n": 4},
-        {"nome": "Educação do doente", "n": 3},
-        {"nome": "Gestão de escalas", "n": 1}
+        {
+          "nome": "Registos e documentação",
+          "n": 5,
+          "exemplo": "Paráfrase curta, sem nada que identifique alguém."
+        },
+        {
+          "nome": "Monitorização de doentes crónicos",
+          "n": 4
+        },
+        {
+          "nome": "Educação do doente",
+          "n": 3
+        },
+        {
+          "nome": "Gestão de escalas",
+          "n": 1
+        }
       ]
     },
-    "q6": {"nota": "Opcional: uma nota curta por baixo do cartão."}
+    "q6": {
+      "nota": "Opcional: uma nota curta por baixo do cartão."
+    }
   },
-  "leitura": ["Opcional, e sempre marcada como inferência: o que os números sugerem, sem ir além deles."],
+  "leitura": [
+    "Opcional, e sempre marcada como inferência: o que os números sugerem, sem ir além deles."
+  ],
   "email": {
     "assunto": "Opcional: por omissão, «Resultados da sessão «título»»",
     "fecho": "Opcional: por omissão, a frase sobre o email ser apagado depois do envio."
+  },
+  "resumo": {
+    "titulo": "A conclusão da sessão numa frase, com o número que a prova (ex.: «9 em cada 10 só colariam a situação»)",
+    "lead": "Uma ou duas frases para quem abre o link: que sessão foi e o que vai encontrar aqui.",
+    "destaques": [
+      {
+        "pergunta": "q3",
+        "forma": "pontos",
+        "titulo": "Título do destaque (opcional; por omissão, a pergunta)",
+        "texto": "O que este resultado quer dizer, em duas ou três frases. É aqui que o resultado se liga ao que se disse na sessão."
+      },
+      {
+        "pergunta": "q7",
+        "certa": 2,
+        "kicker": "Caça à referência",
+        "titulo": "Uma referência inventada parece tão real como as verdadeiras",
+        "texto": "Opcional: o contexto do exercício.",
+        "explicacao": "Porque é esta a resposta certa, e o que a denuncia."
+      },
+      {
+        "pergunta": "q2",
+        "texto": "Leitura curta do resultado (ordenar mostra o 1.º lugar e os pontos de Borda)."
+      },
+      {
+        "pergunta": "q5"
+      },
+      {
+        "pergunta": "q4",
+        "titulo": "O que a sala construiria com IA"
+      }
+    ],
+    "levar": {
+      "titulo": "Três ideias para levar para o trabalho",
+      "itens": [
+        {
+          "titulo": "Primeira ideia, curta e imperativa",
+          "texto": "Uma frase que a explica."
+        },
+        {
+          "titulo": "Segunda ideia",
+          "texto": "Uma frase que a explica."
+        },
+        {
+          "titulo": "Terceira ideia",
+          "texto": "Uma frase que a explica."
+        }
+      ]
+    },
+    "falamos": {
+      "titulo": "Sobre o que falámos",
+      "lead": "Opcional: uma frase de enquadramento.",
+      "itens": [
+        {
+          "titulo": "Uma ideia da apresentação",
+          "texto": "Duas ou três frases, com um exemplo que se usou na sessão."
+        },
+        {
+          "titulo": "Outra ideia",
+          "texto": "Duas ou três frases."
+        },
+        {
+          "titulo": "Um caso da sessão",
+          "texto": "O caso, contado de forma a servir mais tarde."
+        },
+        {
+          "titulo": "Uma lista útil",
+          "texto": "O que levar à mão: perguntas a fazer, passos a seguir."
+        }
+      ]
+    }
   }
 }
