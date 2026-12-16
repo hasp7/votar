@@ -18,55 +18,9 @@ import {fileURLToPath} from 'node:url';
 
 export const MARCA = '<!-- gerado por ferramentas/resultados.mjs; editar o sessao.json e gerar de novo -->';
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const BASE = 'https://hasp7.github.io/votar/';
-const SALA_RE = /^[a-z0-9-]+(\/[a-z0-9-]+){0,2}$/;
-
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
-const num = (x, casas = 1) => x.toLocaleString('pt-PT', {minimumFractionDigits: casas, maximumFractionDigits: casas});
-export const pct = x => num(x) + ' %';
-const dataPct = x => String(Math.round(x * 10) / 10);
-const ordinal = i => `${i}.º`;
-
-// Ordena por contagem decrescente, mantendo a ordem original nos empates
-const porContagem = linhas => linhas.map((l, i) => ({...l, i})).sort((a, b) => b.c - a.c || a.i - b.i);
-
-function mediana(contagens, min) {
-  const n = contagens.reduce((a, b) => a + b, 0); if (!n) return null;
-  const val = k => { let acc = 0; for (let j = 0; j < contagens.length; j++) { acc += contagens[j]; if (acc > k) return min + j; } };
-  return n % 2 ? val((n - 1) / 2) : (val(n / 2 - 1) + val(n / 2)) / 2;
-}
-
-export function notaBorda(k, n) {
-  const partes = [];
-  for (let i = 1; i <= k; i++) {
-    const p = k - i;
-    partes.push(i === 1 ? `${p} ${p === 1 ? 'ponto' : 'pontos'} para o 1.º lugar` : `${p} para o ${ordinal(i)}`);
-  }
-  const lista = partes.length > 1 ? partes.slice(0, -1).join(', ') + ' e ' + partes.at(-1) : partes[0];
-  return `Contagem de Borda: ${lista}. Máximo possível: ${n * (k - 1)} pontos.`;
-}
-
-// ------------------------------------------------------------------ contas por pergunta (sem HTML)
-export function analisar(r) {
-  const q = r.pergunta, n = r.n, c = r.contagens || [], op = q.opcoes || [];
-  if (q.tipo === 'unica' || q.tipo === 'multipla') {
-    const linhas = porContagem(op.map((o, i) => ({rot: o, c: c[i] || 0}))).map(l => ({...l, p: n ? 100 * l.c / n : 0}));
-    return {tipo: q.tipo, n, linhas, max: q.maxEscolhas};
-  }
-  if (q.tipo === 'ordenar') {
-    const prim = r.primeiros || [];
-    const linhas = porContagem(op.map((o, i) => ({rot: o, c: c[i] || 0, prim: prim[i] || 0})));
-    const topo = linhas[0]?.c || 0;
-    return {tipo: q.tipo, n, linhas: linhas.map(l => ({...l, p: topo ? 100 * l.c / topo : 0, pPrim: n ? 100 * l.prim / n : 0})), k: op.length};
-  }
-  if (q.tipo === 'escala') {
-    const linhas = c.map((x, j) => ({rot: String(q.min + j), c: x, p: n ? 100 * x / n : 0}));
-    return {tipo: q.tipo, n, linhas, min: q.min, max: q.max, media: r.media == null ? null : Number(r.media),
-      mediana: mediana(c, q.min), legendas: op.length === 2 ? op : null};
-  }
-  if (q.tipo === 'texto') return {tipo: q.tipo, n};
-  throw new Error(`tipo desconhecido: ${q.tipo}`);
-}
+import {BASE, SALA_RE, esc, num, pct, dataPct, ordinal, notaBorda, analisar} from './comum.mjs';
+import {validarResumo, gerarResumo} from './resumo.mjs';
+export {pct, notaBorda, analisar};
 
 // ------------------------------------------------------------------ validação
 function validar(exp, ses) {
@@ -87,6 +41,7 @@ function validar(exp, ses) {
     if (!r.n && !cfg.mostrar) avisos.push(`a pergunta «${q.id}» não teve votos e fica de fora (mostrar: true para a incluir)`);
   }
   for (const id of Object.keys(conf)) if (!(exp?.perguntas || []).some(r => r.pergunta.id === id)) avisos.push(`o sessao.json fala da pergunta «${id}», que não está na exportação`);
+  erros.push(...validarResumo(exp || {}, ses));
   return {avisos, erros};
 }
 
@@ -166,7 +121,12 @@ ${tema?.css ? `<link rel="stylesheet" href="${rel}temas/${esc(sala.split('/')[0]
     </div>
 ${tema?.css ? '' : '    <button type="button" class="tema-bt" data-tema>☾ Modo escuro</button>\n'}  </header>
   <main id="conteudo">
-${ses.sessao?.length ? `    <section class="sessao" aria-labelledby="h-sessao">
+${ses.resumo ? `    <section class="resumo-cta" aria-labelledby="h-resumo">
+      <a href="resumo/"><span class="q">Resumo da apresentação</span>
+        <b id="h-resumo">${esc(ses.resumo.titulo)}</b>
+        ${ses.resumo.lead ? `<span class="lead">${esc(ses.resumo.lead)}</span>` : ''}
+        <span class="bt">Abrir o resumo</span></a>
+    </section>\n` : ''}${ses.sessao?.length ? `    <section class="sessao" aria-labelledby="h-sessao">
       <h2 id="h-sessao">A sessão</h2>
       ${[].concat(ses.sessao).map(p => `<p>${esc(p)}</p>`).join('\n      ')}
     </section>\n` : ''}    <section id="votacoes" aria-labelledby="h-votacoes">
@@ -188,7 +148,8 @@ ${leitura.length ? `      <div class="cartao leitura">
 </body>
 </html>
 `;
-  return {html, email: email(ses, analises, {titulo, autor, url}), avisos, erros: [], url, pasta: path.join(sala, 'resultados')};
+  const resumo = ses.resumo ? gerarResumo(exp, ses, tema, {titulo, autor, url, MARCA}) : null;
+  return {html, resumo, email: email(ses, analises, {titulo, autor, url}), avisos, erros: [], url, pasta: path.join(sala, 'resultados')};
 }
 
 // ------------------------------------------------------------------ email (texto simples, para enviar em BCC)
@@ -236,10 +197,14 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   out.avisos.forEach(a => console.error('aviso: ' + a));
   if (out.erros.length) { out.erros.forEach(e => console.error('erro: ' + e)); process.exit(1); }
   if (!seco) {
-    const dir = path.join(RAIZ, out.pasta), f = path.join(dir, 'index.html');
-    if (fs.existsSync(f) && !fs.readFileSync(f, 'utf8').includes(MARCA)) { console.error(`erro: ${path.relative(RAIZ, f)} não foi gerado por esta ferramenta; não escrevo por cima`); process.exit(1); }
-    fs.mkdirSync(dir, {recursive: true}); fs.writeFileSync(f, out.html);
-    console.error(`página: ${path.relative(RAIZ, f)}  →  ${out.url}`);
+    const paginas = [[path.join(RAIZ, out.pasta, 'index.html'), out.html, out.url]];
+    if (out.resumo) paginas.push([path.join(RAIZ, out.pasta, 'resumo', 'index.html'), out.resumo, out.url + 'resumo/']);
+    for (const [f] of paginas)
+      if (fs.existsSync(f) && !fs.readFileSync(f, 'utf8').includes(MARCA)) { console.error(`erro: ${path.relative(RAIZ, f)} não foi gerado por esta ferramenta; não escrevo por cima`); process.exit(1); }
+    for (const [f, html, u] of paginas) {
+      fs.mkdirSync(path.dirname(f), {recursive: true}); fs.writeFileSync(f, html);
+      console.error(`página: ${path.relative(RAIZ, f)}  →  ${u}`);
+    }
   }
   if (fEmail) { fs.mkdirSync(path.dirname(path.resolve(fEmail)), {recursive: true}); fs.writeFileSync(fEmail, out.email); console.error(`email: ${fEmail}`); }
   else process.stdout.write('\n' + out.email);
