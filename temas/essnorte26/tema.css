@@ -1,6 +1,7 @@
 /* Tema ESS Norte CVP · seminário de 16/12/2026. Identidade nex7 do deck (azul #083B66 nos títulos,
    turquesa e menta no filete e nos destaques); Inter no corpo e nos títulos (SIL OFL 1.1, ver OFL.txt).
-   Sem logótipos de terceiros: a ligação à escola fica no subtítulo. */
+   Logótipo da ESS Norte CVP discreto no canto do cabeçalho (ess.svg, do site da escola; ess-escuro.svg só troca o
+   cinzento por claro) e símbolo x7 da nex7 antes do nome no rodapé (pacote de identidade v1.2). */
 @font-face{font-family:"nex7 Inter";font-weight:400;font-display:swap;src:url(Inter-Regular.woff2) format("woff2")}
 @font-face{font-family:"nex7 Inter";font-weight:600 700;font-display:swap;src:url(Inter-SemiBold.woff2) format("woff2")}
 
@@ -38,3 +39,19 @@ h1{font-weight:600;color:var(--head);font-size:25px;letter-spacing:-.01em}
 .enviar{background:var(--signal)}
 .obrigado{font-weight:600;color:var(--acc);opacity:.85}
 footer{background:var(--bg);box-shadow:0 -6px 14px -10px rgba(23,39,52,.35)}
+
+/* Subtítulo em duas linhas (escola / mestrado): o \n do tema.json entra como quebra */
+.subtitulo{white-space:pre-line}
+
+/* Logótipo da escola, discreto, em cima à direita */
+.evento::before{content:"";float:right;width:60px;height:16px;margin:3px 0 4px 12px;
+  background:url(ess.svg) right top/contain no-repeat;opacity:.9}
+
+/* Símbolo nex7 antes do nome, no rodapé */
+.autor b::before{content:"";display:inline-block;width:18px;height:11px;margin-right:6px;vertical-align:0;
+  background:url(x7.svg) center/contain no-repeat}
+
+@media (prefers-color-scheme:dark){
+  .evento::before{background-image:url(ess-escuro.svg);opacity:.85}
+  .autor b::before{background-image:url(x7-branco.svg)}
+}
