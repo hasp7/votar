@@ -1,0 +1,25 @@
+{
+  "ok": true,
+  "sala": "teste/modelo",
+  "_nota": "Exportação de exemplo (formato de votar_exportar). As perguntas 1 a 4 repetem os totais públicos da spp26; as 5 e 6 são fictícias, para cobrir escala e escolha múltipla.",
+  "perguntas": [
+    {"ok": true, "n": 18, "contagens": [14, 4, 0, 0], "media": null, "primeiros": null,
+     "pergunta": {"id": "q1", "tipo": "unica", "texto": "A Ordem profissional deve formalizar competências em informática em saúde?",
+       "opcoes": ["Sim, como competência acrescida diferenciada", "Sim, como competência avançada ou especialização", "Não, a formação contínua chega", "Não sei"], "maxEscolhas": 1, "min": null, "max": null, "ordem": 1, "total": 6}},
+    {"ok": true, "n": 19, "contagens": [21, 47, 16, 30], "media": null, "primeiros": [1, 14, 1, 3],
+     "pergunta": {"id": "q2", "tipo": "ordenar", "texto": "Ordene por prioridade: o que lhe falta mais?",
+       "opcoes": ["Co-criação de ferramentas", "Literacia em IA", "Avaliação e governação", "Uso seguro e verificação"], "maxEscolhas": 4, "min": null, "max": null, "ordem": 2, "total": 6}},
+    {"ok": true, "n": 20, "contagens": [2, 13, 5], "media": null, "primeiros": null,
+     "pergunta": {"id": "q3", "tipo": "unica", "texto": "No local de trabalho existem orientações formais ou formações para o uso de IA?",
+       "opcoes": ["Sim", "Não", "Não sei"], "maxEscolhas": 1, "min": null, "max": null, "ordem": 3, "total": 6}},
+    {"ok": true, "n": 13, "contagens": [13], "media": null, "primeiros": null, "textos": [["(respostas omitidas no exemplo)"]],
+     "pergunta": {"id": "q4", "tipo": "texto", "texto": "Se tivesse oportunidade de criar algo com IA generativa que ajudasse no dia a dia do seu serviço, o que seria?",
+       "opcoes": ["Ideia"], "maxEscolhas": 1, "min": null, "max": null, "ordem": 4, "total": 6}},
+    {"ok": true, "n": 21, "contagens": [1, 2, 5, 9, 4], "media": 3.62, "primeiros": null,
+     "pergunta": {"id": "q5", "tipo": "escala", "texto": "Quão preparado se sente para usar IA generativa no trabalho?",
+       "opcoes": ["Nada preparado", "Muito preparado"], "maxEscolhas": 1, "min": 1, "max": 5, "ordem": 5, "total": 6}},
+    {"ok": true, "n": 16, "contagens": [11, 3, 9, 0], "media": null, "primeiros": null,
+     "pergunta": {"id": "q6", "tipo": "multipla", "texto": "Para que usa hoje IA generativa?",
+       "opcoes": ["Escrever e resumir", "Pesquisa bibliográfica", "Preparar formação", "Apoio à decisão clínica"], "maxEscolhas": 2, "min": null, "max": null, "ordem": 6, "total": 6}}
+  ]
+}

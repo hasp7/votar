@@ -50,6 +50,29 @@ await fetch('https://tlqnhpvdzgyqwmextemq.supabase.co/rest/v1/rpc/votar_aviso', 
 // p_texto vazio retira o aviso
 ```
 
+## Resultados de uma sala (modelo)
+
+Depois da sessão, a página pública dos resultados e o email aos participantes saem do mesmo gerador, a partir
+da exportação da sala e de um `sessao.json` escrito à mão (ver `modelo/sessao.exemplo.json`):
+
+```bash
+node ferramentas/resultados.mjs <exportacao.json> <sessao.json> --email <email.txt>
+# → <sala>/resultados/index.html (publica-se com o merge) e o email em texto simples, para enviar em BCC
+```
+
+- **Exportação:** `votar_exportar` com a chave da sala, na consola do browser como o aviso acima; guardar o JSON
+  fora do repositório (tem as respostas abertas em bruto).
+- **Contas:** única e múltipla em % de quem respondeu, ordenar por contagem de Borda (com «n em 1.º lugar»),
+  escala com distribuição, média e mediana. Opções por contagem decrescente.
+- **Respostas abertas** nunca saem em bruto: a pergunta precisa de `temas` triados no `sessao.json` (nome,
+  contagem, paráfrase opcional) ou de `ocultar: true`. Um «@» nas respostas dá aviso.
+- **Tema:** a página usa `modelo/resultados.css` e, se houver, `temas/<evento>/tema.css`, que manda nas cores e
+  na fonte. Sem tema, fica neutra e com botão claro/escuro.
+- **Proteção:** não escreve por cima de um `index.html` que não tenha gerado (a `spp26/resultados` foi feita à
+  mão e fica como está).
+- **Teste:** `node tests/modelo-resultados.test.mjs` (sem rede; as perguntas 1 a 4 da exportação de exemplo
+  repetem os totais públicos da spp26 e têm de dar os mesmos números).
+
 ## Privacidade
 
 - Cada telemóvel tem só um código aleatório guardado no próprio telemóvel. Não se pede nome,
@@ -70,6 +93,8 @@ await fetch('https://tlqnhpvdzgyqwmextemq.supabase.co/rest/v1/rpc/votar_aviso', 
 | `temas/<evento>/` | Tema de um evento (ver acima) |
 | `tests/api.test.mjs` | 66 verificações da API: votos válidos e inválidos, chave, tabelas fechadas |
 | `tests/pagina.test.mjs` | 58 verificações da página, com tema e sem tema, com 3 telemóveis simulados contra a base real |
+| `ferramentas/resultados.mjs`, `modelo/` | Gerador da página de resultados e do email de uma sala (ver acima) |
+| `tests/modelo-resultados.test.mjs` | Verificações do gerador, sem rede |
 
 ```bash
 node tests/api.test.mjs https://tlqnhpvdzgyqwmextemq.supabase.co <chave_publicavel>
