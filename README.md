@@ -68,10 +68,10 @@ node ferramentas/resultados.mjs <exportacao.json> <sessao.json> --email <email.t
   contagem, paráfrase opcional) ou de `ocultar: true`. Um «@» nas respostas dá aviso.
 - **Tema:** a página usa `modelo/resultados.css` e, se houver, `temas/<evento>/tema.css`, que manda nas cores e
   na fonte. Sem tema, fica neutra e com botão claro/escuro.
-- **Proteção:** não escreve por cima de um `index.html` que não tenha gerado (a `spp26/resultados` foi feita à
-  mão e fica como está).
+- **Proteção:** não escreve por cima de um `index.html` que não tenha gerado (ex.: a
+  `spp26/resultados`, que tem outro propósito: devolver à sala o protótipo construído a partir das ideias).
 - **Teste:** `node tests/modelo-resultados.test.mjs` (sem rede; as perguntas 1 a 4 da exportação de exemplo
-  repetem os totais públicos da spp26 e têm de dar os mesmos números).
+  repetem os totais públicos da spp26, só para verificar as contas, e têm de dar os mesmos números).
 
 ## Privacidade
 
