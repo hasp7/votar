@@ -1,0 +1,40 @@
+/* Tema ESS Norte CVP · seminário de 16/12/2026. Identidade nex7 do deck (azul #083B66 nos títulos,
+   turquesa e menta no filete e nos destaques); Inter no corpo e nos títulos (SIL OFL 1.1, ver OFL.txt).
+   Sem logótipos de terceiros: a ligação à escola fica no subtítulo. */
+@font-face{font-family:"nex7 Inter";font-weight:400;font-display:swap;src:url(Inter-Regular.woff2) format("woff2")}
+@font-face{font-family:"nex7 Inter";font-weight:600 700;font-display:swap;src:url(Inter-SemiBold.woff2) format("woff2")}
+
+:root{
+  --bg:#F1F6F8; --surface:#FFFFFF; --ink:#172734; --muted:#536775; --line:#C9D8E0;
+  --signal:#007A82; --signal-soft:rgba(0,140,149,.12); --alarm:#B25C00;
+  --head:#083B66; --acc:#007A82;
+  --brand-grad:linear-gradient(90deg,#083B66 0%,#083B66 40%,#008C95 75%,#00BFAE 100%);
+  --wash1:rgba(0,191,174,.12); --wash2:rgba(8,59,102,.10);
+  --ok-bg:rgba(0,140,149,.10); --ok-ink:#007A82;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0F1D28; --surface:#172734; --ink:#EAF2F6; --muted:#9FB3BF; --line:#2A4152;
+  --signal:#00BFAE; --signal-soft:rgba(0,191,174,.13); --alarm:#F5A524;
+  --head:#EAF2F6; --acc:#00BFAE;
+  --brand-grad:linear-gradient(90deg,#4FB3E8 0%,#008C95 50%,#00BFAE 100%);
+  --wash1:rgba(0,191,174,.12); --wash2:rgba(79,179,232,.10);
+  --ok-bg:rgba(0,191,174,.12); --ok-ink:#00BFAE;
+}}
+
+body{font-family:"nex7 Inter","Segoe UI",Roboto,Arial,sans-serif;
+  background:radial-gradient(700px 520px at 100% 0%,var(--wash1),transparent 66%),
+             radial-gradient(700px 520px at 0% 100%,var(--wash2),transparent 64%),var(--bg);
+  background-attachment:fixed}
+body::before{content:"";position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top,0px) + 8px);background:var(--brand-grad);z-index:3}
+main{position:relative;z-index:1}
+footer{z-index:2}
+
+.titulo{font-weight:600;color:var(--head);font-size:20px;line-height:1.2;letter-spacing:-.01em}
+.subtitulo{color:var(--acc);font-size:14px;line-height:1.35}
+.evento{padding-top:8px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px}
+h1{font-weight:600;color:var(--head);font-size:25px;letter-spacing:-.01em}
+.espera b{font-weight:600;color:var(--head)}
+.op{border-color:var(--line)}
+.enviar{background:var(--signal)}
+.obrigado{font-weight:600;color:var(--acc);opacity:.85}
+footer{background:var(--bg);box-shadow:0 -6px 14px -10px rgba(23,39,52,.35)}
