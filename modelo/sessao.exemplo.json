@@ -1,0 +1,24 @@
+{
+  "sala": "teste/modelo",
+  "evento": "Nome do evento · Local · 16 de dezembro de 2026",
+  "titulo": "Título da sessão (por omissão, o do tema.json da sala)",
+  "subtitulo": "Subtítulo (opcional; por omissão, o do tema.json)",
+  "sessao": ["Opcional: um ou dois parágrafos sobre a sessão, para quem não esteve."],
+  "links": [{"rotulo": "Ver os diapositivos", "url": "https://hasp7.github.io/exemplo/"}],
+  "perguntas": {
+    "q4": {
+      "temas": [
+        {"nome": "Registos e documentação", "n": 5, "exemplo": "Paráfrase curta, sem nada que identifique alguém."},
+        {"nome": "Monitorização de doentes crónicos", "n": 4},
+        {"nome": "Educação do doente", "n": 3},
+        {"nome": "Gestão de escalas", "n": 1}
+      ]
+    },
+    "q6": {"nota": "Opcional: uma nota curta por baixo do cartão."}
+  },
+  "leitura": ["Opcional, e sempre marcada como inferência: o que os números sugerem, sem ir além deles."],
+  "email": {
+    "assunto": "Opcional: por omissão, «Resultados da sessão «título»»",
+    "fecho": "Opcional: por omissão, a frase sobre o email ser apagado depois do envio."
+  }
+}
