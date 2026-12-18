@@ -42,6 +42,26 @@ t(gerar(exp, temaGrande).erros.some(e => e.includes('entre 1 e 13')), 'tema com 
 const arroba = copia(exp); arroba.perguntas[3].textos = [['falar com x@y.pt']];
 t(gerar(arroba, ses).avisos.some(a => a.includes('«@»')), 'aviso quando há «@» nas respostas abertas');
 
+// ---- nuvem de palavras (respostas abertas, só palavras repetidas)
+const nexp = copia(exp); nexp.perguntas[3].n = 10;
+nexp.perguntas[3].textos = [['Tempo'], ['tempo para supervisionar'], ['Formação'], ['formação contínua'], ['literacia'], ['literacias'], ['Maria'], ['Maria'], ['autonomia'], ['tempo']];
+const nses = copia(ses); nses.perguntas.q4 = {nuvem: {excluir: ['Maria']}};
+const rn = gerar(nexp, nses);
+t(!rn.erros.length, 'nuvem sem temas: gera');
+const cn = rn.html.slice(rn.html.indexOf('Pergunta 4 ·'), rn.html.indexOf('Pergunta 5 ·'));
+t(cn.includes('>tempo<span class="sr"> (3)</span>') && /class="w6 topo"/.test(cn), 'nuvem: contagem sem distinguir maiúsculas, a mais repetida no tamanho máximo e destacada');
+t(cn.includes('>literacia<span class="sr"> (2)</span>'), 'nuvem: singular e plural juntos');
+t(!cn.includes('autonomia') && !cn.includes('supervisionar') && !cn.includes('contínua'), 'nuvem: palavras ditas uma só vez ficam de fora');
+t(!cn.toLowerCase().includes('maria'), 'nuvem: «excluir» tira a palavra');
+t(!/style="/.test(rn.html) && !/<script>/.test(rn.html), 'nuvem: sem style="" nem script inline');
+t(rn.avisos.some(a => a.includes('nuvem da pergunta «q4»: 3 palavras (tempo 3, formação 2, literacia 2)')), 'nuvem: aviso com as palavras para rever na prévia');
+t(rn.email.includes('as palavras mais repetidas: tempo (3), formação (2), literacia (2)'), 'email: nuvem resumida quando não há temas');
+t(rn.resumo.includes('as palavras que mais se repetiram') && rn.resumo.includes('<li><span>tempo</span><b>3</b></li>'), 'resumo: destaque de pergunta só com nuvem');
+const n1 = copia(nses); n1.perguntas.q4.nuvem.minimo = 1;
+t(gerar(nexp, n1).erros.some(e => e.includes('pelo menos 2')), 'nuvem com mínimo 1: recusa');
+const nt = copia(nses); nt.perguntas.q4 = {nuvem: true, temas: ses.perguntas.q4.temas};
+const rnt = gerar(nexp, nt); t(!rnt.erros.length && rnt.html.includes('class="nuvem"') && rnt.html.includes('Registos e documentação'), 'nuvem e temas juntos');
+
 // ---- segurança da página
 t(r.html.includes("connect-src 'none'") && r.html.includes("form-action 'none'"), 'CSP fechada');
 t(!/style="/.test(r.html) && !/<script>/.test(r.html), 'sem style="" nem script inline');

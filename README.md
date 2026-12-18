@@ -65,7 +65,12 @@ node ferramentas/resultados.mjs <exportacao.json> <sessao.json> --email <email.t
 - **Contas:** única e múltipla em % de quem respondeu, ordenar por contagem de Borda (com «n em 1.º lugar»),
   escala com distribuição, média e mediana. Opções por contagem decrescente.
 - **Respostas abertas** nunca saem em bruto: a pergunta precisa de `temas` triados no `sessao.json` (nome,
-  contagem, paráfrase opcional) ou de `ocultar: true`. Um «@» nas respostas dá aviso.
+  contagem, paráfrase opcional), de `nuvem` ou de `ocultar: true`. Um «@» nas respostas dá aviso.
+- **Nuvem de palavras** (`"nuvem": true`, ou `{"minimo": 2, "excluir": ["nome"]}`): só entram palavras que se
+  repetem pelo menos 2 vezes (o gerador recusa mínimo 1), sem palavras vazias e com singular e plural juntos.
+  O gerador avisa com a lista; o que identifique alguém vai para `excluir` antes da prévia. Pode juntar-se aos
+  `temas`. Aspeto sóbrio: tamanho pela raiz da frequência, as três primeiras na cor de ênfase, entrada só em fade
+  (nenhuma com `prefers-reduced-motion`). O motor vem da nuvem do AI Doutor (RESTART 2026), sem os efeitos.
 - **Tema:** a página usa `modelo/resultados.css` e, se houver, `temas/<evento>/tema.css`, que manda nas cores e
   na fonte. Sem tema, fica neutra e com botão claro/escuro.
 - **Proteção:** não escreve por cima de um `index.html` que não tenha gerado (ex.: a

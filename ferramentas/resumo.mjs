@@ -2,7 +2,8 @@
 // sessao.json tem o bloco «resumo». Junta o que a sala votou ao que se disse e ao que fica para levar:
 //   título-conclusão → destaques por pergunta → «para levar» → «sobre o que falámos» → fonte.
 // Mesmas regras da página de resultados: texto sempre escapado, CSP fechada, sem style="" (CSSOM no resumo.js).
-import {esc, num, dataPct, ordinal, analisar} from './comum.mjs';
+import {esc, num, dataPct, ordinal, analisar, contarPalavras, NUVEM_MINIMO} from './comum.mjs';
+const nuvemCfg = cfg => !cfg?.nuvem ? null : cfg.nuvem === true ? {minimo: NUVEM_MINIMO, excluir: []} : {minimo: NUVEM_MINIMO, excluir: [], ...cfg.nuvem};
 
 const MAX_PONTOS = 120;
 const inteiro = x => Math.round(x);
@@ -72,8 +73,14 @@ function destaque(r, d, cfg, nResultados) {
       barras(a.linhas.map((l, j) => ({...l, i: j})), {valor: l => l.c ? `${inteiro(l.p)}&nbsp;% (${l.c})` : '0'});
   } else {
     const temas = [...(cfg.temas || [])].sort((x, y) => y.n - x.n);
-    stat = `${contador(a.n)}<p><strong>ideias da sala</strong><br><span class="muted">agrupadas em ${temas.length} temas</span></p>`;
-    vis = `<ul class="rtemas">${temas.map(t => `<li><span>${esc(t.nome)}</span><b>${t.n}</b></li>`).join('')}</ul>`;
+    if (temas.length) {
+      stat = `${contador(a.n)}<p><strong>ideias da sala</strong><br><span class="muted">agrupadas em ${temas.length} temas</span></p>`;
+      vis = `<ul class="rtemas">${temas.map(t => `<li><span>${esc(t.nome)}</span><b>${t.n}</b></li>`).join('')}</ul>`;
+    } else {   // só nuvem: as palavras mais repetidas, com o mesmo filtro da página de resultados
+      const pal = contarPalavras(a.textos, nuvemCfg(cfg) || {}).slice(0, 8);
+      stat = `${contador(a.n)}<p><strong>respostas abertas</strong><br><span class="muted">as palavras que mais se repetiram</span></p>`;
+      vis = `<ul class="rtemas">${pal.map(x => `<li><span>${esc(x.w)}</span><b>${x.n}</b></li>`).join('')}</ul>`;
+    }
   }
   const lado = [d.texto ? `<p class="texto">${esc(d.texto)}</p>` : '', explica].join('');
   return `<section class="dest revela"><div class="wrap">

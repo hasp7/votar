@@ -9,7 +9,7 @@
 //
 // Regras que o gerador impõe:
 //   - respostas abertas (tipo «texto») nunca saem em bruto: a pergunta precisa de «temas» triados no sessao.json,
-//     ou de «ocultar: true»;
+//     de «nuvem» (só palavras repetidas, mínimo 2, com «excluir» para o que identifique alguém) ou de «ocultar: true»;
 //   - não escreve por cima de um index.html que não tenha sido gerado por ele (ex.: spp26/resultados, feito à mão);
 //   - sem dependências, sem rede; a página sai com CSP fechada e sem style="" (as barras entram por CSSOM).
 import fs from 'node:fs';
@@ -18,7 +18,7 @@ import {fileURLToPath} from 'node:url';
 
 export const MARCA = '<!-- gerado por ferramentas/resultados.mjs; editar o sessao.json e gerar de novo -->';
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-import {BASE, SALA_RE, esc, num, pct, dataPct, ordinal, notaBorda, analisar} from './comum.mjs';
+import {BASE, SALA_RE, esc, num, pct, dataPct, ordinal, notaBorda, analisar, contarPalavras, nuvemHTML, NUVEM_MINIMO} from './comum.mjs';
 import {validarResumo, gerarResumo} from './resumo.mjs';
 export {pct, notaBorda, analisar};
 
@@ -33,7 +33,14 @@ function validar(exp, ses) {
   for (const r of exp?.perguntas || []) {
     const q = r.pergunta, cfg = conf[q.id] || {};
     if (q.tipo === 'texto' && !cfg.ocultar) {
-      if (!Array.isArray(cfg.temas) || !cfg.temas.length) erros.push(`a pergunta aberta «${q.id}» precisa de «temas» triados no sessao.json, ou de «ocultar: true»`);
+      const nv = nuvemCfg(cfg);
+      if ((!Array.isArray(cfg.temas) || !cfg.temas.length) && !nv) erros.push(`a pergunta aberta «${q.id}» precisa de «temas» triados no sessao.json, de «nuvem», ou de «ocultar: true»`);
+      if (nv && (!Number.isInteger(nv.minimo) || nv.minimo < NUVEM_MINIMO)) erros.push(`nuvem da pergunta «${q.id}»: «minimo» tem de ser inteiro e pelo menos ${NUVEM_MINIMO} (uma palavra dita por uma só pessoa não sai)`);
+      if (nv && !Array.isArray(nv.excluir)) erros.push(`nuvem da pergunta «${q.id}»: «excluir» tem de ser uma lista de palavras`);
+      if (nv && Number.isInteger(nv.minimo) && nv.minimo >= NUVEM_MINIMO && Array.isArray(nv.excluir)) {
+        const pal = contarPalavras(r.textos, nv);
+        avisos.push(`nuvem da pergunta «${q.id}»: ${pal.length} palavras (${pal.slice(0, 8).map(x => `${x.w} ${x.n}`).join(', ')}${pal.length > 8 ? ', …' : ''}); rever na prévia e pôr em «excluir» o que identifique alguém`);
+      }
       for (const t of cfg.temas || []) if (!Number.isInteger(t.n) || t.n < 1 || t.n > r.n) erros.push(`tema «${t.nome}» da pergunta «${q.id}»: n tem de ser inteiro entre 1 e ${r.n}`);
     }
     const arrobas = JSON.stringify(r.textos || []).split('@').length - 1;
@@ -43,6 +50,12 @@ function validar(exp, ses) {
   for (const id of Object.keys(conf)) if (!(exp?.perguntas || []).some(r => r.pergunta.id === id)) avisos.push(`o sessao.json fala da pergunta «${id}», que não está na exportação`);
   erros.push(...validarResumo(exp || {}, ses));
   return {avisos, erros};
+}
+
+// «nuvem»: true (mínimo 2, nada excluído) ou {minimo, excluir}; devolve null quando a pergunta não a pede
+export function nuvemCfg(cfg) {
+  if (!cfg?.nuvem) return null;
+  return cfg.nuvem === true ? {minimo: NUVEM_MINIMO, excluir: []} : {minimo: NUVEM_MINIMO, excluir: [], ...cfg.nuvem};
 }
 
 // ------------------------------------------------------------------ HTML
@@ -66,8 +79,9 @@ function cartao(r, a, cfg, i) {
       `<ul class="barras">${a.linhas.map(l => barra(l, topo && l.c === topo, l.c ? `${l.c} · ${pct(l.p)}` : '0')).join('')}</ul>` +
       (a.media != null ? `<p class="resumo">Média <b>${num(a.media)}</b> · mediana <b>${num(a.mediana, Number.isInteger(a.mediana) ? 0 : 1)}</b></p>` : '');
   } else {
-    const temas = [...cfg.temas].sort((x, y) => y.n - x.n);
-    corpo = `<ul class="temas">${temas.map(t => `<li class="tema"><div class="tema-cab"><b>${esc(t.nome)}</b><span class="contagem" aria-label="${t.n} respostas">${t.n}</span></div>` +
+    const nv = nuvemCfg(cfg), temas = [...(cfg.temas || [])].sort((x, y) => y.n - x.n);
+    if (nv) corpo += nuvemHTML(contarPalavras(r.textos, nv), a.n, nv.minimo);
+    if (temas.length) corpo += `<ul class="temas">${temas.map(t => `<li class="tema"><div class="tema-cab"><b>${esc(t.nome)}</b><span class="contagem" aria-label="${t.n} respostas">${t.n}</span></div>` +
       (t.exemplo ? `<p>«${esc(t.exemplo)}»</p>` : '') + '</li>').join('')}</ul>` +
       `<p class="nota-fonte">${a.n} respostas abertas, agrupadas em temas. Uma resposta pode caber em mais de um tema.</p>`;
   }
@@ -162,8 +176,10 @@ function linhaEmail(a, cfg) {
   if (a.tipo === 'multipla') return vivos.length ? `Mais escolhidas: ${vivos.slice(0, 2).map(l => `${l.rot} (${pct(l.p)} das pessoas)`).join(' e ')}.` : 'Sem votos.';
   if (a.tipo === 'ordenar') { const x = a.linhas[0]; return `Em 1.º lugar: ${x.rot} (${x.c} pontos; 1.º lugar para ${x.prim} ${x.prim === 1 ? 'pessoa' : 'pessoas'}).`; }
   if (a.tipo === 'escala') return a.media == null ? 'Sem votos.' : `Média ${num(a.media)} numa escala de ${a.min} a ${a.max} (mediana ${num(a.mediana, Number.isInteger(a.mediana) ? 0 : 1)}).`;
-  const t = [...cfg.temas].sort((x, y) => y.n - x.n)[0];
-  return `${a.n} respostas abertas, em ${cfg.temas.length} temas; o mais referido: ${t.nome} (${t.n}).`;
+  const t = [...(cfg.temas || [])].sort((x, y) => y.n - x.n)[0];
+  if (t) return `${a.n} respostas abertas, em ${cfg.temas.length} temas; o mais referido: ${t.nome} (${t.n}).`;
+  const p = contarPalavras(a.textos, nuvemCfg(cfg) || {}).slice(0, 3);
+  return p.length ? `${a.n} respostas abertas; as palavras mais repetidas: ${p.map(x => `${x.w} (${x.n})`).join(', ')}.` : `${a.n} respostas abertas.`;
 }
 
 function email(ses, analises, {titulo, autor, url}) {

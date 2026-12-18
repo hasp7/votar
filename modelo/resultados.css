@@ -83,3 +83,21 @@ body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 system-ui
 .resumo-cta .bt{justify-self:start;margin-top:6px}
 .resumo-cta .bt::after{content:"→";margin-left:8px}
 @media (prefers-reduced-motion:reduce){.resumo-cta a{transition:none}.resumo-cta a:hover{transform:none}}
+
+/* Nuvem de palavras das respostas abertas (sessao.json: «nuvem»). Sóbria: sem rotação nem movimento, só tamanho,
+   peso e a cor de ênfase nas três mais repetidas; a entrada é um fade, feito pelo resultados.js. */
+.nuvem-bloco{margin:0 0 14px}
+.nuvem{list-style:none;margin:0;padding:14px 6px;display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:4px 18px;line-height:1.1;min-height:120px}
+.nuvem li{color:var(--ink);letter-spacing:-.01em;overflow-wrap:anywhere}
+.nuvem .w1{font-size:15px;font-weight:500;color:var(--muted)}
+.nuvem .w2{font-size:18px;font-weight:500}
+.nuvem .w3{font-size:clamp(19px,3.6vw,22px);font-weight:600}
+.nuvem .w4{font-size:clamp(21px,4.4vw,27px);font-weight:600}
+.nuvem .w5{font-size:clamp(24px,5.4vw,33px);font-weight:700}
+.nuvem .w6{font-size:clamp(27px,6.6vw,41px);font-weight:700}
+.nuvem .topo{color:var(--enfase)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.nuvem.espera li{opacity:0}
+.nuvem.anima li{animation:nuvemEntra .5s ease both;animation-delay:var(--d,0ms)}
+@keyframes nuvemEntra{from{opacity:0}to{opacity:1}}
+@media print{.nuvem.espera li{opacity:1}}
