@@ -11,7 +11,7 @@
 //   - respostas abertas (tipo «texto») nunca saem em bruto: a pergunta precisa de «temas» triados no sessao.json,
 //     de «nuvem» (só palavras repetidas, mínimo 2, com «excluir» para o que identifique alguém) ou de «ocultar: true»;
 //   - não escreve por cima de um index.html que não tenha sido gerado por ele (ex.: spp26/resultados, feito à mão);
-//   - sem dependências, sem rede; a página sai com CSP fechada e sem style="" (as barras entram por CSSOM).
+//   - sem dependências; a página sai com CSP fechada (rede só para o contador de visitas) e sem style="" (as barras entram por CSSOM).
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -110,8 +110,9 @@ ${MARCA}
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src https://tlqnhpvdzgyqwmextemq.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
+<meta name="votar-visita" content="${esc(sala)} resultados">
 <meta name="description" content="${esc(desc)}">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_PT">
