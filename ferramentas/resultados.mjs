@@ -151,7 +151,7 @@ ${ses.resumo ? `    <section class="resumo-cta" aria-labelledby="h-resumo">
         ${analises.map(([r, a, cfg], i) => cartao(r, a, cfg, i + 1)).join('\n        ')}
       </div>
 ${leitura.length ? `      <div class="cartao leitura">
-        <h3>Leitura <span class="etiqueta">inferência</span></h3>
+        <h3>Inferência da sala</h3>
         ${leitura.map(p => `<p>${esc(p)}</p>`).join('\n        ')}
       </div>\n` : ''}    </section>
   </main>
