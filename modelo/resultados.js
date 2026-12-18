@@ -20,4 +20,18 @@
   // A CSP não deixa usar style="" no HTML: a largura das barras entra por CSSOM
   document.querySelectorAll('[data-pct]').forEach(b =>
     b.style.setProperty('--pct', Math.max(0, Math.min(100, Number(b.dataset.pct) || 0)) + '%'));
+  // Nuvem de palavras: sem JavaScript fica parada e completa. Com ele, as palavras aparecem uma a uma (só opacidade),
+  // da menos para a mais repetida, quando a nuvem entra no ecrã. Sem animação se a pessoa pedir menos movimento.
+  const calmo = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('.nuvem').forEach(ul => {
+    if (calmo || !('IntersectionObserver' in window)) return;
+    ul.querySelectorAll('li[data-ordem]').forEach(li => li.style.setProperty('--d', (Number(li.dataset.ordem) || 0) * 70 + 'ms'));
+    ul.classList.add('espera');
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return;
+      ul.classList.replace('espera', 'anima'); io.disconnect();
+    }), {threshold: 0.3});
+    io.observe(ul);
+    setTimeout(() => ul.classList.replace('espera', 'anima'), 4000);   // se o observador nunca disparar, as palavras aparecem na mesma
+  });
 })();
