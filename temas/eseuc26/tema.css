@@ -31,6 +31,11 @@ body.com-pergunta .evento::before{width:160px;height:44px;margin-bottom:12px}
 .subtitulo{white-space:pre-line;color:var(--muted);font-size:13.5px;line-height:1.45;margin-top:10px}
 .subtitulo::first-line{color:var(--marca);font-weight:700;text-transform:uppercase;letter-spacing:.02em}
 body.com-pergunta .subtitulo{margin-top:0}
+/* cabeçalho centrado: logótipo, por baixo as jornadas, depois o título da intervenção */
+body:not(.res) .evento:not([hidden]){display:flex;flex-direction:column;align-items:center;text-align:center}
+body:not(.res) .evento::before{order:-2;background-position:center}
+body:not(.res) .evento .subtitulo{order:-1;margin:0 0 12px}
+body.com-pergunta .evento .subtitulo{margin-bottom:0}
 h1{font-weight:400;color:var(--head);font-size:25px;letter-spacing:-.01em}
 .espera b{font-weight:600;color:var(--head)}
 .op{border-color:var(--line)}
