@@ -1,0 +1,56 @@
+/* Tema das I Jornadas «Qualidade e Inovação em Enfermagem» (ESEUC, 18/12/2026), o mesmo do deck da Mesa 2:
+   azul #2D69B2 com grão e amarelo #FFC54A nos títulos no escuro; branco com azul no claro. Inter no corpo e nos
+   títulos (SIL OFL 1.1, ver OFL.txt). Logótipo ESEUC/Universidade de Coimbra por cima do título (eseuc.png azul,
+   eseuc-escuro.png branco), tirado do template da organização. Serve a página da plateia e a dos resultados. */
+@font-face{font-family:"ESEUC Inter";font-weight:400;font-display:swap;src:url(Inter-Regular.woff2) format("woff2")}
+@font-face{font-family:"ESEUC Inter";font-weight:600 700;font-display:swap;src:url(Inter-SemiBold.woff2) format("woff2")}
+
+:root{
+  --bg:#FFFFFF; --surface:#F5F8FC; --ink:#10294A; --muted:#4A5F7A; --line:#C9D6E6;
+  --signal:#2D69B2; --signal-soft:rgba(45,105,178,.11); --alarm:#B4472A;
+  --head:#1F4F8F; --marca:#2D69B2; --brand-grad:linear-gradient(180deg,#2D69B2 0%,#2D69B2 55%,#FFC54A 100%);
+  --ok-bg:rgba(45,105,178,.09); --ok-ink:#1F4F8F; --botao-ink:#FFFFFF;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#2D69B2; --surface:#285FA3; --ink:#FFFFFF; --muted:#D7E5F6; --line:#5D8DCA;
+  --signal:#FFFFFF; --signal-soft:rgba(255,255,255,.14); --alarm:#FF9B7A;
+  --head:#FFC54A; --marca:#FFC54A; --brand-grad:linear-gradient(180deg,#FFFFFF 0%,#FFC54A 100%);
+  --ok-bg:rgba(255,197,74,.14); --ok-ink:#FFC54A; --botao-ink:#10294A;
+}}
+
+body{font-family:"ESEUC Inter","Segoe UI",Roboto,Arial,sans-serif}
+@media (prefers-color-scheme:dark){body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .11 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");background-attachment:fixed}}
+
+/* ---- página da plateia ---- */
+body:not(.res) .evento{padding-top:6px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:22px}
+body:not(.res) .evento::before{content:"";display:block;width:210px;height:58px;margin:0 0 16px;
+  background:url(eseuc.png) left center/contain no-repeat}
+body.com-pergunta .evento::before{width:160px;height:44px;margin-bottom:12px}
+.titulo{font-weight:400;color:var(--head);font-size:22px;line-height:1.22;letter-spacing:-.01em}
+/* subtítulo em duas linhas: a 1.ª é o nome das jornadas, como na capa do deck */
+.subtitulo{white-space:pre-line;color:var(--muted);font-size:13.5px;line-height:1.45;margin-top:10px}
+.subtitulo::first-line{color:var(--marca);font-weight:700;text-transform:uppercase;letter-spacing:.02em}
+body.com-pergunta .subtitulo{margin-top:0}
+h1{font-weight:400;color:var(--head);font-size:25px;letter-spacing:-.01em}
+.espera b{font-weight:600;color:var(--head)}
+.op{border-color:var(--line)}
+.enviar{background:var(--signal);color:var(--botao-ink)}
+.enviar:disabled{background:var(--signal-soft);color:var(--muted);opacity:1}
+.obrigado{font-weight:600;color:var(--marca);opacity:.9}
+footer{background:var(--bg);box-shadow:0 -6px 14px -10px rgba(8,28,58,.35)}
+/* barra do orador, como na capa do deck */
+.autor{padding-left:12px;border-left:4px solid var(--marca);border-image:var(--brand-grad) 1}
+
+@media (prefers-color-scheme:dark){
+  body:not(.res) .evento::before{background-image:url(eseuc-escuro.png)}
+  .enviar:not(:disabled){background:#FFC54A}
+  footer{background:#2D69B2}
+}
+
+/* ---- página dos resultados ---- */
+.res .cab-txt::before{content:"";display:block;width:230px;height:64px;margin:0 0 16px;
+  background:url(eseuc.png) left center/contain no-repeat}
+.res .cab h1{font-weight:400;color:var(--head);letter-spacing:-.01em}
+@media (prefers-color-scheme:dark){.res .cab-txt::before{background-image:url(eseuc-escuro.png)}}
+@media print{.res .cab-txt::before{background-image:url(eseuc.png)}body{background-image:none}}
+.res .cab .sub{white-space:pre-line}
