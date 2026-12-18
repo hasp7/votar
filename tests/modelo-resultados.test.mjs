@@ -63,7 +63,8 @@ const nt = copia(nses); nt.perguntas.q4 = {nuvem: true, temas: ses.perguntas.q4.
 const rnt = gerar(nexp, nt); t(!rnt.erros.length && rnt.html.includes('class="nuvem"') && rnt.html.includes('Registos e documentação'), 'nuvem e temas juntos');
 
 // ---- segurança da página
-t(r.html.includes("connect-src 'none'") && r.html.includes("form-action 'none'"), 'CSP fechada');
+t(/connect-src https:\/\/tlqnhpvdzgyqwmextemq\.supabase\.co;/.test(r.html) && r.html.includes("form-action 'none'"), 'CSP fechada (rede só para o contador)');
+t(r.html.includes('<meta name="votar-visita" content="teste/modelo resultados">'), 'contador de visitas: sala e página');
 t(!/style="/.test(r.html) && !/<script>/.test(r.html), 'sem style="" nem script inline');
 const xss = copia(exp); xss.perguntas[0].pergunta.texto = '<img src=x onerror=alert(1)>';
 t(!gerar(xss, ses).html.includes('<img src=x'), 'texto das perguntas escapado');
@@ -101,7 +102,7 @@ t(rs.includes('ideias da sala') && rs.includes('<li><span>Registos e documentaç
 t(rs.includes('Três ideias para levar para o trabalho') && (rs.match(/<li><strong>/g) || []).length === 3, 'faixa «para levar» com 3 itens');
 t(rs.includes('Sobre o que falámos') && (rs.match(/<article><h3>/g) || []).length === 4, '«Sobre o que falámos» com 4 cartões');
 t(rs.includes('href="../../../../modelo/resumo.css"') && rs.includes('href="../"'), 'resumo: caminhos relativos e regresso aos resultados');
-t(!/style="/.test(rs) && !/<script>/.test(rs) && rs.includes("connect-src 'none'"), 'resumo: CSP fechada, sem style="" nem script inline');
+t(!/style="/.test(rs) && !/<script>/.test(rs) && rs.includes('connect-src https://tlqnhpvdzgyqwmextemq.supabase.co;') && rs.includes('content="teste/modelo resumo"'), 'resumo: CSP fechada, contador, sem style="" nem script inline');
 t(rs.includes('data-conta="24"') && rs.includes('pessoas votaram'), 'herói: maior n entre as perguntas visíveis');
 const certaMa = copia(ses); certaMa.resumo.destaques[1].certa = 9;
 t(gerar(exp, certaMa).erros.some(e => e.includes('«certa»')), 'certa fora das opções: recusa');

@@ -1,5 +1,5 @@
 // Modelo das páginas de resultados (ferramentas/resultados.mjs): tema claro/escuro e largura das barras.
-// Nada é guardado no browser: o tema escolhido vale só para esta visita.
+// Nada é guardado no browser: o tema escolhido vale só para esta visita. Cada abertura soma 1 ao contador da sala.
 (() => {
   'use strict';
   const raiz = document.documentElement;
@@ -34,4 +34,14 @@
     io.observe(ul);
     setTimeout(() => ul.classList.replace('espera', 'anima'), 4000);   // se o observador nunca disparar, as palavras aparecem na mesma
   });
+  // Contador de visitas (votar_visita): soma 1 por abertura da página, sem IP, cookie nem identificador.
+  // A sala e a página vêm de <meta name="votar-visita">; sem ele, ou sem rede, não faz nada.
+  const mv = document.querySelector('meta[name="votar-visita"]');
+  const [vSala, vPagina] = mv ? (mv.getAttribute('content') || '').split(' ') : [];
+  if (vSala && vPagina && window.fetch) {
+    fetch('https://tlqnhpvdzgyqwmextemq.supabase.co/rest/v1/rpc/votar_visita', {method: 'POST',
+      headers: {apikey: 'sb_publishable_8DC96m7J2Oj_gCCdQt7kqg_otiM_QsE', 'Content-Type': 'application/json'},  // chave publicável
+      body: JSON.stringify({p_sala: vSala, p_pagina: vPagina}), credentials: 'omit', referrerPolicy: 'no-referrer', keepalive: true})
+      .catch(() => {});
+  }
 })();
